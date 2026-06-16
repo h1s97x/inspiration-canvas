@@ -1,65 +1,65 @@
-# 项目上下文
+# AGENTS.md
 
-### 版本技术栈
+## 项目概览
+
+灵感画布 — AI 图像生成 Web 应用。用户输入文本 prompt，后端调用 coze-coding-dev-sdk 的 ImageGenerationClient 生成图像，前端展示结果、支持预览和下载。
+
+## 版本技术栈
 
 - **Framework**: Next.js 16 (App Router)
 - **Core**: React 19
 - **Language**: TypeScript 5
-- **UI 组件**: shadcn/ui (基于 Radix UI)
+- **UI 组件**: shadcn/ui (Radix UI)
 - **Styling**: Tailwind CSS 4
+- **AI SDK**: coze-coding-dev-sdk (ImageGenerationClient)
 
 ## 目录结构
 
 ```
-├── public/                 # 静态资源
-├── scripts/                # 构建与启动脚本
-│   ├── build.sh            # 构建脚本
-│   ├── dev.sh              # 开发环境启动脚本
-│   ├── prepare.sh          # 预处理脚本
-│   └── start.sh            # 生产环境启动脚本
 ├── src/
-│   ├── app/                # 页面路由与布局
-│   ├── components/ui/      # Shadcn UI 组件库
-│   ├── hooks/              # 自定义 Hooks
-│   ├── lib/                # 工具库
-│   │   └── utils.ts        # 通用工具函数 (cn)
-│   └── server.ts           # 自定义服务端入口
-├── next.config.ts          # Next.js 配置
-├── package.json            # 项目依赖管理
-└── tsconfig.json           # TypeScript 配置
+│   ├── app/
+│   │   ├── api/generate/route.ts   # 后端图像生成 API (POST)
+│   │   ├── page.tsx                # 主页面（输入、展示、历史）
+│   │   ├── layout.tsx              # 根布局
+│   │   ├── globals.css             # 全局样式 + 自定义动画
+│   │   └── robots.ts
+│   ├── components/ui/              # shadcn/ui 组件库
+│   ├── hooks/
+│   ├── lib/utils.ts
+│   └── server.ts
+├── DESIGN.md                       # 设计规范
+└── package.json
 ```
 
-- 项目文件（如 app 目录、pages 目录、components 等）默认初始化到 `src/` 目录下。
+## 构建与运行命令
 
-## 包管理规范
+- 开发：`pnpm dev`（端口由 DEPLOY_RUN_PORT 环境变量决定）
+- 构建：`pnpm build`
+- 生产启动：`pnpm start`
+- 类型检查：`pnpm ts-check`
+- Lint：`pnpm lint`
 
-**仅允许使用 pnpm** 作为包管理器，**严禁使用 npm 或 yarn**。
-**常用命令**：
-- 安装依赖：`pnpm add <package>`
-- 安装开发依赖：`pnpm add -D <package>`
-- 安装所有依赖：`pnpm install`
-- 移除依赖：`pnpm remove <package>`
+## API 接口
 
-## 开发规范
+### POST /api/generate
 
-### 编码规范
+- 请求体：`{ "prompt": string, "size?": "2K" | "4K" }`
+- 成功响应：`{ "success": true, "imageUrls": string[] }`
+- 失败响应：`{ "success": false, "error": string }` 或 `{ "error": string }`
+- 后端使用 `HeaderUtils.extractForwardHeaders` 转发请求头
 
-- 默认按 TypeScript `strict` 心智写代码；优先复用当前作用域已声明的变量、函数、类型和导入，禁止引用未声明标识符或拼错变量名。
-- 禁止隐式 `any` 和 `as any`；函数参数、返回值、解构项、事件对象、`catch` 错误在使用前应有明确类型或先完成类型收窄，并清理未使用的变量和导入。
+## 核心功能说明
 
-### next.config 配置规范
+1. **输入区域**：Textarea 自适应高度，Enter 快速生成，Shift+Enter 换行
+2. **图像生成**：调用 `/api/generate`，展示加载骨架屏动画
+3. **结果展示**：主图居中展示，hover 浮层提示可预览
+4. **图片预览**：Dialog 弹窗大图预览，含 prompt 回显和下载按钮
+5. **历史记录**：grid 布局展示已生成图片缩略图，hover 显示 prompt
+6. **下载**：fetch + blob 模式，避免跨域 download 属性失效
 
-- 配置的路径不要写死绝对路径，必须使用 path.resolve(__dirname, ...)、import.meta.dirname 或 process.cwd() 动态拼接。
+## 编码规范
 
-### Hydration 问题防范
-
-1. 严禁在 JSX 渲染逻辑中直接使用 typeof window、Date.now()、Math.random() 等动态数据。**必须使用 'use client' 并配合 useEffect + useState 确保动态内容仅在客户端挂载后渲染**；同时严禁非法 HTML 嵌套（如 <p> 嵌套 <div>）。
-2. **禁止使用 head 标签**，优先使用 metadata，详见文档：https://nextjs.org/docs/app/api-reference/functions/generate-metadata
-   1. 三方 CSS、字体等资源可在 `globals.css` 中顶部通过 `@import` 引入或使用 next/font
-   2. preload, preconnect, dns-prefetch 通过 ReactDOM 的 preload、preconnect、dns-prefetch 方法引入
-   3. json-ld 可阅读 https://nextjs.org/docs/app/guides/json-ld
-
-## UI 设计与组件规范 (UI & Styling Standards)
-
-- 模板默认预装核心组件库 `shadcn/ui`，位于`src/components/ui/`目录下
-- Next.js 项目**必须默认**采用 shadcn/ui 组件、风格和规范，**除非用户指定用其他的组件和规范。**
+- TypeScript strict 模式，禁止隐式 any
+- 后端 SDK 调用必须在 server-only 代码中，禁止客户端暴露
+- Next.js Image 组件使用 `unoptimized` 处理外部图片 URL
+- 错误处理：try-catch 包裹 API 调用，前端展示用户友好错误信息
