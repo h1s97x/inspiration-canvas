@@ -146,3 +146,12 @@ body {
     transform: scale(1);
   }
 }
+
+.img-fade-in {
+  opacity: 0;
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.panel-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}

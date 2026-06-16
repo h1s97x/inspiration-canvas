@@ -332,7 +332,7 @@ export default function Home() {
 
           {/* Expandable Config Panel */}
           {configOpen && (
-            <div className="rounded-2xl border border-border/50 bg-[oklch(0.99_0_0)] p-5 space-y-5 animate-[fadeIn_0.2s_ease-out_forwards]">
+            <div className="rounded-2xl border border-border/50 bg-[oklch(0.99_0_0)] p-5 space-y-5 panel-fade-in">
               {/* Row 1: Model + Size */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-2">
@@ -564,7 +564,7 @@ export default function Home() {
                   alt={currentImages[0].prompt}
                   width={1280}
                   height={800}
-                  className="w-full h-auto object-contain opacity-0 animate-[fadeIn_0.3s_ease-out_forwards]"
+                  className="w-full h-auto object-contain img-fade-in"
                   unoptimized
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-200 flex items-center justify-center">
@@ -586,7 +586,7 @@ export default function Home() {
                       src={image.url}
                       alt={`${image.prompt} - ${i + 1}`}
                       fill
-                      className="object-cover opacity-0 animate-[fadeIn_0.3s_ease-out_forwards] group-hover:scale-105 transition-transform duration-300"
+                      className="object-cover img-fade-in group-hover:scale-105 transition-transform duration-300"
                       unoptimized
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -633,7 +633,7 @@ export default function Home() {
                     src={image.url}
                     alt={image.prompt}
                     fill
-                    className="object-cover opacity-0 animate-[fadeIn_0.3s_ease-out_forwards] group-hover:scale-105 transition-transform duration-300"
+                    className="object-cover img-fade-in group-hover:scale-105 transition-transform duration-300"
                     unoptimized
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200">
